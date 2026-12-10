@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { X } from "lucide-react";
 
 export const AppCtx = createContext(null);
 export const useApp = () => useContext(AppCtx);
@@ -36,7 +37,7 @@ export function Modal({ title, onClose, children, wide }) {
   return (
     <div className="modal-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className={`modal ${wide ? "wide" : ""}`}>
-        <div className="modal-head"><h3>{title}</h3><button className="icon-btn" onClick={onClose}>✕</button></div>
+        <div className="modal-head"><h3>{title}</h3><button className="icon-btn" aria-label="Close" onClick={onClose}><X size={18} /></button></div>
         <div className="modal-body">{children}</div>
       </div>
     </div>

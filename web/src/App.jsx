@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { LayoutDashboard, IndianRupee, Users, AlarmClock, ReceiptText, MessageCircle, Settings as SettingsIcon, LogOut, MoreHorizontal } from "lucide-react";
 import { supabase } from "./lib/supabase.js";
 import { AppCtx, Spinner, Toasts, navigate } from "./components/ui.jsx";
 import Login from "./pages/Login.jsx";
@@ -12,13 +13,14 @@ import Messages from "./pages/Messages.jsx";
 import Settings from "./pages/Settings.jsx";
 
 const NAV = [
-  { path: "/", label: "Home", icon: "▦" },
-  { path: "/collect", label: "Collect", icon: "₹" },
-  { path: "/students", label: "Students", icon: "☺" },
-  { path: "/dues", label: "Pending", icon: "!" },
-  { path: "/receipts", label: "Receipts", icon: "▤" },
-  { path: "/messages", label: "WhatsApp", icon: "✉" },
-  { path: "/settings", label: "Settings", icon: "⚙" },
+  { path: "/", label: "Overview", Icon: LayoutDashboard },
+  { path: "/collect", label: "Collect fee", Icon: IndianRupee },
+  { path: "/students", label: "Students", Icon: Users },
+  { path: "/dues", label: "Pending fees", Icon: AlarmClock },
+  { path: "/receipts", label: "Receipts", Icon: ReceiptText },
+  { gap: true },
+  { path: "/messages", label: "WhatsApp log", Icon: MessageCircle },
+  { path: "/settings", label: "Settings", Icon: SettingsIcon },
 ];
 
 function useRoute() {
@@ -49,8 +51,8 @@ function NoAccess({ email, onClaimed }) {
     onClaimed();
   }
   return (
-    <div className="login-wrap"><div className="login-card">
-      <div className="logo big">EK</div>
+    <div className="login-wrap" style={{ gridTemplateColumns: "1fr" }}><div className="login-pane"><div className="login-card" style={{ textAlign: "center" }}>
+      <div className="logo big" style={{ display: "grid", margin: "0 auto 18px" }}>EK</div>
       {first ? (
         <>
           <h2>Set up the portal</h2>
@@ -66,7 +68,7 @@ function NoAccess({ email, onClaimed }) {
         </>
       )}
       <button className="btn block" style={{ marginTop: 10 }} onClick={() => supabase.auth.signOut()}>Sign out</button>
-    </div></div>
+    </div></div></div>
   );
 }
 
@@ -123,26 +125,29 @@ export default function App() {
             <div><b>EuroKids Kreeri</b><small>Fee portal</small></div>
           </div>
           <nav>
-            {NAV.map((n) => (
-              <a key={n.path} href={"#" + n.path} className={active(n.path) ? "on" : ""}>
-                <span className="ni">{n.icon}</span>{n.label}
+            {NAV.map((n, i) => n.gap ? <div key={i} className="nav-gap" /> : (
+              <a key={n.path} href={"#" + n.path} className={active(n.path) ? "on" : ""} aria-current={active(n.path) ? "page" : undefined}>
+                <n.Icon size={18} strokeWidth={1.9} />{n.label}
               </a>
             ))}
           </nav>
           <div className="me">
+            <div className="avatar">{staff.name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase()}</div>
             <div><b>{staff.name}</b><small>{isAdmin ? "Admin" : "Front desk"}</small></div>
-            <button className="link" onClick={() => supabase.auth.signOut()}>Sign out</button>
+            <button className="icon-btn" title="Sign out" aria-label="Sign out" onClick={() => supabase.auth.signOut()}><LogOut size={17} /></button>
           </div>
         </aside>
         <main className="main">{page}</main>
         <nav className="bottom">
-          {NAV.filter((n) => ["/", "/collect", "/students", "/dues", "/receipts"].includes(n.path)).map((n) => (
-            <a key={n.path} href={"#" + n.path} className={active(n.path) ? "on" : ""}>
-              <span className="ni">{n.icon}</span><small>{n.label}</small>
-            </a>
+          {[["/", "Home", LayoutDashboard], ["/students", "Students", Users]].map(([path, label, Icon]) => (
+            <a key={path} href={"#" + path} className={active(path) ? "on" : ""}><Icon size={21} strokeWidth={1.9} /><small>{label}</small></a>
           ))}
-          <a href="#/settings" className={active("/settings") || active("/messages") ? "on" : ""}>
-            <span className="ni">⋯</span><small>More</small>
+          <a href="#/collect" className="collect-tab"><span className="pill"><IndianRupee size={21} strokeWidth={2.2} /></span><small>Collect</small></a>
+          {[["/dues", "Pending", AlarmClock]].map(([path, label, Icon]) => (
+            <a key={path} href={"#" + path} className={active(path) ? "on" : ""}><Icon size={21} strokeWidth={1.9} /><small>{label}</small></a>
+          ))}
+          <a href="#/settings" className={active("/settings") || active("/messages") || active("/receipts") ? "on" : ""}>
+            <MoreHorizontal size={21} strokeWidth={1.9} /><small>More</small>
           </a>
         </nav>
       </div>

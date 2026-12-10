@@ -36,7 +36,7 @@ export default function Messages() {
               <li key={m.id} className="click" onClick={() => m.student_id && navigate("/student/" + m.student_id)}>
                 <div className="grow">
                   <b>{m.students?.parent_name ?? m.to_number}</b> <small className="inline muted">({m.students?.name})</small>
-                  <small>{KINDS[m.kind]} · {fmtDateTime(m.created_at)} · +{m.to_number}{m.error ? " · " + m.error : ""}</small>
+                  <small>{KINDS[m.kind]}, {fmtDateTime(m.created_at)}, +{m.to_number}{m.error ? ", " + m.error : ""}</small>
                 </div>
                 <Badge tone={m.status === "failed" ? "red" : m.status === "read" ? "green" : m.status === "delivered" ? "blue" : "grey"}>{m.status}</Badge>
               </li>

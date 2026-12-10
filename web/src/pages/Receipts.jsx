@@ -2,6 +2,7 @@ import { useState } from "react";
 import { supabase, q, callFn, openReceipt } from "../lib/supabase.js";
 import { inr, fmtDate, METHODS, monthStart, today, downloadCSV } from "../lib/util.js";
 import { Spinner, Badge, Empty, Stat, useLoad, useApp, navigate } from "../components/ui.jsx";
+import { Search } from "lucide-react";
 
 export default function Receipts() {
   const { toast, isAdmin } = useApp();
@@ -51,7 +52,7 @@ export default function Receipts() {
         <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
         <span className="muted">to</span>
         <input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
-        <input className="search" placeholder="Receipt no., student, UTR" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <div className="search-wrap"><Search size={17} /><input placeholder="Receipt no., student or UPI reference" value={search} onChange={(e) => setSearch(e.target.value)} /></div>
       </div>
 
       <section className="stats">
@@ -69,7 +70,7 @@ export default function Receipts() {
                 <div className="grow click" onClick={() => navigate("/student/" + p.student_id)}>
                   <b>{p.students?.name}</b> {p.cancelled && <Badge tone="red">Cancelled</Badge>}
                   {!p.cancelled && p.whatsapp_status === "failed" && <Badge tone="red">WhatsApp failed</Badge>}
-                  <small>{p.receipt_no} · {fmtDate(p.paid_on)} · {METHODS[p.method]}{p.reference ? " · " + p.reference : ""}</small>
+                  <small>{p.receipt_no}, {fmtDate(p.paid_on)}, {METHODS[p.method]}{p.reference ? ", " + p.reference : ""}</small>
                 </div>
                 <div className="amt green">{inr(p.amount)}</div>
                 <div className="row">

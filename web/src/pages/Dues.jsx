@@ -42,7 +42,7 @@ export default function Dues() {
   return (
     <>
       <header className="page-head">
-        <div><h1>Pending fees</h1><p className="muted">{rows.length} students · {inr(total)} pending till today</p></div>
+        <div><h1>Pending fees</h1><p className="muted">{rows.length} students, {inr(total)} pending till today</p></div>
         <div className="row">
           <button className="btn" onClick={() => downloadCSV(`pending-fees-${today()}.csv`, rows.map((r) => ({
             Student: r.name, "Adm No": r.admission_no, Class: r.class_name, Parent: r.parent_name, WhatsApp: r.whatsapp,
@@ -66,7 +66,7 @@ export default function Dues() {
       </div>
 
       <section className="card flush">
-        {rows.length === 0 ? <Empty>Nothing pending. 🎉</Empty> : (
+        {rows.length === 0 ? <Empty>Nobody has pending fees.</Empty> : (
           <table className="table">
             <thead><tr>
               <th style={{ width: 36 }}><input type="checkbox" checked={allOn} onChange={() => setSel(allOn ? new Set() : new Set(rows.map((r) => r.student_id)))} /></th>
@@ -78,7 +78,7 @@ export default function Dues() {
                 return (
                   <tr key={r.student_id} className="click" onClick={() => navigate("/student/" + r.student_id)}>
                     <td onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={sel.has(r.student_id)} onChange={() => toggle(r.student_id)} /></td>
-                    <td><b>{r.name}</b><small className="block muted">{r.class_name} · {r.parent_name}</small></td>
+                    <td><b>{r.name}</b><small className="block muted">{r.class_name}, {r.parent_name}</small></td>
                     <td className="hide-sm">{r.months_pending}</td>
                     <td className="hide-sm">{fmtDate(r.oldest_due)}</td>
                     <td className="r"><b>{inr(r.outstanding)}</b><div><Badge tone={t.tone}>{t.label}</Badge></div></td>

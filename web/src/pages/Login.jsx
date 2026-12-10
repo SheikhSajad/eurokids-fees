@@ -30,10 +30,20 @@ export default function Login() {
 
   return (
     <div className="login-wrap">
+      <aside className="login-art">
+        <div className="brand"><div className="logo">EK</div><div><b>EuroKids Kreeri</b><small>Fee portal</small></div></div>
+        <div>
+          <div className="stripe" />
+          <h2 style={{ marginTop: 22 }}>Every fee, every family, in one place.</h2>
+          <p>Bills go out on the 1st, receipts reach parents on WhatsApp the moment you collect, and reminders follow up on their own.</p>
+        </div>
+        <small>Kreeri, Baramulla</small>
+      </aside>
+      <div className="login-pane">
       <form className="login-card" onSubmit={submit}>
         <div className="logo big">EK</div>
-        <h1>EuroKids Kreeri</h1>
-        <p className="muted">Fee management portal</p>
+        <h1>{mode === "signup" ? "Create your account" : "Sign in"}</h1>
+        <p className="muted">{mode === "signup" ? "Staff accounts get access once the admin adds them." : "Use the email and password for your staff account."}</p>
         <label className="field"><span>Email</span>
           <input type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </label>
@@ -50,6 +60,7 @@ export default function Login() {
           {mode === "signup" ? "Already have an account? Sign in" : "New staff? Create an account"}
         </button>
       </form>
+      </div>
     </div>
   );
 }

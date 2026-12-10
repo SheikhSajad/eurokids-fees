@@ -3,6 +3,7 @@ import { supabase, q, callFn, openReceipt } from "../lib/supabase.js";
 import { inr, fmtDate, fmtDateTime, METHODS, KINDS, statusOf, waLink, monthStart } from "../lib/util.js";
 import { Spinner, Badge, Empty, Modal, Field, Stat, useLoad, useApp, navigate } from "../components/ui.jsx";
 import { StudentForm } from "./Students.jsx";
+import { ChevronLeft } from "lucide-react";
 
 function DueEdit({ due, onClose, onSaved }) {
   const { toast } = useApp();
@@ -108,12 +109,12 @@ export default function Student({ id }) {
 
   return (
     <>
-      <button className="back" onClick={() => history.back()}>← Back</button>
+      <button className="back" onClick={() => history.back()}><ChevronLeft size={17} />Back</button>
       <header className="page-head">
         <div>
           <h1>{s.name} <Badge tone={t.tone}>{t.label}</Badge></h1>
-          <p className="muted">{bal.class_name}{s.admission_no ? " · " + s.admission_no : ""} · {s.parent_name} · {s.whatsapp}
-            {s.transport ? " · 🚐 Transport" : ""}{Number(s.concession_pct) ? ` · ${s.concession_pct}% concession` : ""}</p>
+          <p className="muted">{bal.class_name}{s.admission_no ? ", " + s.admission_no : ""}, {s.parent_name}, {s.whatsapp}
+            {s.transport ? ", uses school transport" : ""}{Number(s.concession_pct) ? `, ${s.concession_pct}% concession` : ""}</p>
         </div>
         <div className="row wrap">
           <a className="btn" href={waLink(s.whatsapp)} target="_blank" rel="noreferrer">Chat</a>
@@ -150,7 +151,7 @@ export default function Student({ id }) {
                   <div key={d.id} className="ledger-row click" onClick={() => setModal(d)}>
                     <div className="grow">
                       <b className={d.waived ? "strike" : ""}>{d.fee_head}</b>
-                      <small className="block muted">Due {fmtDate(d.due_date)}{Number(d.discount) ? ` · discount ${inr(d.discount)}` : ""}{Number(d.paid) ? ` · paid ${inr(d.paid)}` : ""}</small>
+                      <small className="block muted">Due {fmtDate(d.due_date)}{Number(d.discount) ? `, discount ${inr(d.discount)}` : ""}{Number(d.paid) ? `, paid ${inr(d.paid)}` : ""}</small>
                     </div>
                     <div className="r"><b>{inr(d.net)}</b><div><Badge tone={st[1]}>{st[0]}</Badge></div></div>
                   </div>
@@ -169,8 +170,8 @@ export default function Student({ id }) {
                 <li key={p.id} className={p.cancelled ? "dim" : ""}>
                   <div className="grow">
                     <b>{p.receipt_no}</b> {p.cancelled && <Badge tone="red">Cancelled</Badge>}
-                    <small>{fmtDate(p.paid_on)} · {METHODS[p.method]}{p.reference ? " · " + p.reference : ""}
-                      {p.whatsapp_status ? ` · WhatsApp ${p.whatsapp_status}` : ""}</small>
+                    <small>{fmtDate(p.paid_on)}, {METHODS[p.method]}{p.reference ? ", " + p.reference : ""}
+                      {p.whatsapp_status ? `, WhatsApp ${p.whatsapp_status}` : ""}</small>
                   </div>
                   <div className="amt green">{inr(p.amount)}</div>
                   <button className="btn sm" onClick={() => openReceipt(p)}>PDF</button>
@@ -187,7 +188,7 @@ export default function Student({ id }) {
             <ul className="list">
               {msgs.map((m) => (
                 <li key={m.id}>
-                  <div className="grow"><b>{KINDS[m.kind]}</b><small>{fmtDateTime(m.created_at)}{m.error ? " · " + m.error : ""}</small></div>
+                  <div className="grow"><b>{KINDS[m.kind]}</b><small>{fmtDateTime(m.created_at)}{m.error ? ", " + m.error : ""}</small></div>
                   <Badge tone={m.status === "failed" ? "red" : m.status === "read" ? "green" : "blue"}>{m.status}</Badge>
                 </li>
               ))}

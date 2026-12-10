@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { supabase, q } from "../lib/supabase.js";
 import { inr, statusOf, parseCSV, monthStart, today } from "../lib/util.js";
 import { Spinner, Badge, Empty, Modal, Field, useLoad, useApp, navigate } from "../components/ui.jsx";
+import { Search, Upload, UserPlus, Bus } from "lucide-react";
 
 export function StudentForm({ student, classes, onClose, onSaved }) {
   const { toast } = useApp();
@@ -175,13 +176,13 @@ export default function Students() {
       <header className="page-head">
         <div><h1>Students</h1><p className="muted">{data.students.filter((s) => s.status === "active").length} active</p></div>
         <div className="row">
-          {isAdmin && <button className="btn" onClick={() => setModal("import")}>Import CSV</button>}
-          <button className="btn primary" onClick={() => setModal("new")}>+ New admission</button>
+          {isAdmin && <button className="btn" onClick={() => setModal("import")}><Upload size={16} />Import CSV</button>}
+          <button className="btn primary" onClick={() => setModal("new")}><UserPlus size={16} />New admission</button>
         </div>
       </header>
 
       <div className="filters">
-        <input className="search" placeholder="Search name, parent, phone, adm. no." value={search} onChange={(e) => setSearch(e.target.value)} />
+        <div className="search-wrap"><Search size={17} /><input placeholder="Search by name, parent, phone or admission no." value={search} onChange={(e) => setSearch(e.target.value)} /></div>
         <select value={cls} onChange={(e) => setCls(e.target.value)}>
           <option value="">All classes</option>
           {data.classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
@@ -202,8 +203,8 @@ export default function Students() {
                 const t = st.status === "left" ? { label: "Left", tone: "grey" } : statusOf(st);
                 return (
                   <tr key={st.student_id} onClick={() => navigate("/student/" + st.student_id)} className="click">
-                    <td><b>{st.name}</b> {st.transport && <span title="Transport">🚐</span>}
-                      <small className="block muted">{st.admission_no ? st.admission_no + " · " : ""}<span className="show-sm">{st.class_name} · </span>{st.parent_name}</small></td>
+                    <td><b>{st.name}</b> {st.transport && <Bus size={14} className="muted" aria-label="Uses school transport" style={{ verticalAlign: "-2px" }} />}
+                      <small className="block muted">{st.admission_no ? st.admission_no + ", " : ""}<span className="show-sm">{st.class_name}, </span>{st.parent_name}</small></td>
                     <td className="hide-sm">{st.class_name}</td>
                     <td className="hide-sm">{st.parent_name}<small className="block muted">{st.whatsapp}</small></td>
                     <td className="r"><b>{inr(st.outstanding)}</b><div><Badge tone={t.tone}>{t.label}</Badge></div></td>

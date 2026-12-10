@@ -26,14 +26,14 @@ function SchoolSettings({ settings, onSaved, readOnly }) {
         <Field label="School name (on receipts)"><input value={f.school_name} onChange={set("school_name")} /></Field>
         <Field label="Phone"><input value={f.phone} onChange={set("phone")} /></Field>
         <Field label="Address"><input value={f.address} onChange={set("address")} /></Field>
-        <Field label="Receipt prefix" hint="EKK → EKK/2026-27/0001"><input value={f.receipt_prefix} onChange={set("receipt_prefix")} /></Field>
+        <Field label="Receipt prefix" hint="EKK  EKK/2026-27/0001"><input value={f.receipt_prefix} onChange={set("receipt_prefix")} /></Field>
         <Field label="Fee due by (day of month)"><input type="number" min="1" max="28" value={f.due_day} onChange={set("due_day")} /></Field>
         <Field label="School UPI ID (optional)"><input value={f.upi_id ?? ""} onChange={set("upi_id")} placeholder="eurokids@upi" /></Field>
         <label className="check span2"><input type="checkbox" checked={f.reminders_enabled} onChange={set("reminders_enabled")} /> Send automatic WhatsApp reminders</label>
         <Field label="After due date, remind every (days)"><input type="number" min="1" max="30" value={f.reminder_every_days} onChange={set("reminder_every_days")} /></Field>
         <Field label="Max overdue reminders per month"><input type="number" min="0" max="10" value={f.max_reminders_month} onChange={set("max_reminders_month")} /></Field>
       </fieldset>
-      <p className="muted small">Schedule: due notice on the 1st · reminder on day {f.due_day} · then every {f.reminder_every_days} days (max {f.max_reminders_month}) until paid. All at 10:30 AM.</p>
+      <p className="muted small">Schedule: due notice on the 1st, reminder on day {f.due_day}, then every {f.reminder_every_days} days (max {f.max_reminders_month}) until paid. All at 10:30 AM.</p>
       {!readOnly && <div className="actions"><button className="btn primary">Save</button></div>}
     </form>
   );
@@ -84,8 +84,8 @@ function FeeStructure({ classes, heads, fees, onSaved, readOnly }) {
                 <td>
                   <b>{h.name}</b>
                   <small className="block muted">
-                    {h.frequency === "monthly" ? "Monthly" : "One-time"}{h.applies_to === "transport" ? " · van users only" : ""}{h.discountable ? " · concession applies" : ""}
-                    {!readOnly && <> · <button className="link" onClick={() => toggleHead(h)}>{h.active ? "turn off" : "turn on"}</button></>}
+                    {h.frequency === "monthly" ? "Monthly" : "One-time"}{h.applies_to === "transport" ? ", van users only" : ""}{h.discountable ? ", concession applies" : ""}
+                    {!readOnly && <>, <button className="link" onClick={() => toggleHead(h)}>{h.active ? "turn off" : "turn on"}</button></>}
                   </small>
                 </td>
                 {classes.map((c) => (
@@ -150,7 +150,7 @@ function Staff({ staff, onSaved }) {
         <select value={f.role} onChange={(e) => setF({ ...f, role: e.target.value })}><option value="staff">Front desk</option><option value="admin">Admin</option></select>
         <button className="btn">Add</button>
       </form>
-      <p className="muted small">Create the login first in Supabase → Authentication → Add user, then add the email here. Front desk can add students and collect fees; only admins can cancel receipts or change fees.</p>
+      <p className="muted small">Create the login first in Supabase  Authentication  Add user, then add the email here. Front desk can add students and collect fees; only admins can cancel receipts or change fees.</p>
     </section>
   );
 }
@@ -192,7 +192,7 @@ export default function Settings() {
   return (
     <>
       <header className="page-head"><div><h1>Settings</h1>{!isAdmin && <p className="muted">View only — ask an admin to change these.</p>}</div>
-        <button className="btn show-sm-inline" onClick={() => navigate("/messages")}>WhatsApp log</button></header>
+        <div className="row show-sm-inline"><button className="btn" onClick={() => navigate("/receipts")}>Receipts</button><button className="btn" onClick={() => navigate("/messages")}>WhatsApp log</button></div></header>
       <div className="stack">
         <FeeStructure classes={data.classes.filter((c) => c.active)} heads={data.heads} fees={data.fees} onSaved={reload} readOnly={!isAdmin} />
         <div className="grid2">

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase, q, callFn, openReceipt } from "../lib/supabase.js";
 import { inr, fmtDate, today, monthStart, monthLabel, METHODS } from "../lib/util.js";
 import { Spinner, Badge, Field, useApp, navigate } from "../components/ui.jsx";
+import { Check, Search } from "lucide-react";
 
 function StudentPicker({ onPick }) {
   const [term, setTerm] = useState("");
@@ -21,12 +22,12 @@ function StudentPicker({ onPick }) {
   return (
     <section className="card">
       <h2>Who is paying?</h2>
-      <input className="search big" autoFocus placeholder="Type student or parent name, phone…" value={term} onChange={(e) => setTerm(e.target.value)} />
+      <div className="search-wrap"><Search size={19} /><input className="search big" autoFocus placeholder="Student or parent name, phone number" value={term} onChange={(e) => setTerm(e.target.value)} /></div>
       {!term && <p className="muted small" style={{ margin: "10px 2px" }}>Students with pending fees:</p>}
       <ul className="list">
         {res.map((s) => (
           <li key={s.student_id} className="click" onClick={() => onPick(s.student_id)}>
-            <div className="grow"><b>{s.name}</b><small>{s.class_name} · {s.parent_name}</small></div>
+            <div className="grow"><b>{s.name}</b><small>{s.class_name}, {s.parent_name}</small></div>
             <div className="amt">{inr(s.outstanding)}</div>
           </li>
         ))}
@@ -39,7 +40,7 @@ function Done({ result, onAgain }) {
   const { payment, wa } = result;
   return (
     <section className="card done">
-      <div className="tick">✓</div>
+      <div className="tick"><Check size={32} strokeWidth={2.6} /></div>
       <h2>{inr(payment.amount)} received</h2>
       <p className="muted">Receipt <b>{payment.receipt_no}</b> for {result.studentName}</p>
       {wa === "sent" && <div className="alert green">Receipt PDF sent to parent on WhatsApp.</div>}
@@ -133,14 +134,14 @@ export default function Collect({ studentId }) {
         <div className="grid2 collect">
           <section className="card">
             <div className="card-head">
-              <div><h2>{info.bal.name}</h2><p className="muted small">{info.bal.class_name} · {info.bal.parent_name} · {info.bal.whatsapp}</p></div>
+              <div><h2>{info.bal.name}</h2><p className="muted small">{info.bal.class_name}, {info.bal.parent_name}, {info.bal.whatsapp}</p></div>
               <button className="link" onClick={() => { setSid(null); navigate("/collect"); }}>Change</button>
             </div>
             {info.dues.length === 0 ? <div className="alert green">No pending fees. Any amount collected now is kept as advance.</div> : (
               <ul className="list compact">
                 {info.dues.map((d) => (
                   <li key={d.id}>
-                    <div className="grow"><b>{d.description}</b><small>Due {fmtDate(d.due_date)}{Number(d.paid) ? ` · ${inr(d.paid)} paid` : ""}</small></div>
+                    <div className="grow"><b>{d.description}</b><small>Due {fmtDate(d.due_date)}{Number(d.paid) ? `, ${inr(d.paid)} paid` : ""}</small></div>
                     <div className="amt">{inr(d.balance)}</div>
                     {d.period > curMonth ? <Badge tone="blue">Advance</Badge> : d.due_date < today() ? <Badge tone="red">Late</Badge> : null}
                   </li>
@@ -185,7 +186,7 @@ export default function Collect({ studentId }) {
               <Field label="Note (optional)"><input value={note} onChange={(e) => setNote(e.target.value)} /></Field>
             </div>
             <label className="check"><input type="checkbox" checked={sendWa} onChange={(e) => setSendWa(e.target.checked)} /> Send receipt to parent on WhatsApp</label>
-            <button className="btn primary block big" disabled={busy}>{busy ? "Saving…" : `Save & generate receipt · ${inr(amount)}`}</button>
+            <button className="btn primary block big" disabled={busy}>{busy ? "Saving…" : `Save receipt for ${inr(amount)}`}</button>
           </form>
         </div>
       )}
