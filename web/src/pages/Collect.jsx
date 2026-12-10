@@ -115,7 +115,7 @@ export default function Collect({ studentId }) {
       }));
       let wa = "skipped", waError, path;
       try {
-        const r = await callFn("send-receipt", { payment_id: payment.id, whatsapp: sendWa });
+        const r = await callFn("fees-send-receipt", { payment_id: payment.id, whatsapp: sendWa });
         wa = r.whatsapp; waError = r.whatsapp_error; path = r.receipt_path;
       } catch (err) { wa = "error"; waError = err.message; }
       setResult({ payment, wa, waError, path, studentName: info.bal.name });

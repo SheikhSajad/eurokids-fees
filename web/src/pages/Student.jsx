@@ -90,7 +90,7 @@ export default function Student({ id }) {
   async function remind() {
     setSending(true);
     try {
-      const r = await callFn("send-reminders", { student_ids: [id] });
+      const r = await callFn("fees-send-reminders", { student_ids: [id] });
       r.sent ? toast("Reminder sent on WhatsApp") : toast(r.results?.[0]?.error || "Not sent", "err");
       reload();
     } catch (e) { toast(e.message, "err"); }

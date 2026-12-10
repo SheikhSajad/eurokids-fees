@@ -20,11 +20,11 @@ Deno.serve(async (req) => {
   const pdf = await buildReceiptPdf(r);
   const fileName = `Receipt-${r.payment.receipt_no.replaceAll("/", "-")}.pdf`;
   const path = `${r.payment.receipt_no.split("/")[1]}/${fileName}`;
-  const up = await db.storage.from("receipts").upload(path, pdf, { contentType: "application/pdf", upsert: true });
+  const up = await db.storage.from("fee-receipts").upload(path, pdf, { contentType: "application/pdf", upsert: true });
   if (up.error) return json({ error: "Upload failed: " + up.error.message }, 500);
   await db.from("payments").update({ receipt_path: path }).eq("id", payment_id);
 
-  const { data: signed } = await db.storage.from("receipts").createSignedUrl(path, 60 * 60 * 24);
+  const { data: signed } = await db.storage.from("fee-receipts").createSignedUrl(path, 60 * 60 * 24);
   let waStatus = "skipped";
   let waError: string | undefined;
 

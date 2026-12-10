@@ -26,7 +26,7 @@ export default function Dashboard() {
   async function remind(st) {
     setBusy(st.student_id);
     try {
-      const r = await callFn("send-reminders", { student_ids: [st.student_id] });
+      const r = await callFn("fees-send-reminders", { student_ids: [st.student_id] });
       r.sent ? toast(`Reminder sent to ${st.parent_name}`) : toast(r.results?.[0]?.error || "Not sent", "err");
     } catch (e) { toast(e.message, "err"); }
     setBusy(null);

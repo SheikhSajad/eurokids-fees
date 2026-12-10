@@ -1,5 +1,5 @@
 // Called two ways:
-//  • daily by pg_cron with header x-cron-secret, body { mode: "auto" }  → due notices / reminders / overdue
+//  • daily by pg_cron with a one-time x-cron-token header, body { mode: "auto" }  → due notices / reminders / overdue
 //  • from the portal by staff, body { student_ids: [...] }              → "Send reminder now"
 import { admin, cors, fmtDate, inr, isCron, json, staffFromRequest } from "../_shared/common.ts";
 import { sendTemplate, TEMPLATES } from "../_shared/whatsapp.ts";
@@ -9,7 +9,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const db = admin();
-  const cron = isCron(req);
+  const cron = await isCron(req, db);
   const staff = cron ? null : await staffFromRequest(req, db);
   if (!cron && !staff) return json({ error: "Unauthorised" }, 401);
 

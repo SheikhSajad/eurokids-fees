@@ -36,6 +36,40 @@ function useRoute() {
   return r;
 }
 
+function NoAccess({ email, onClaimed }) {
+  const [first, setFirst] = useState(false);
+  const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { supabase.rpc("needs_first_admin").then(({ data }) => setFirst(!!data)); }, []);
+  async function claim() {
+    setBusy(true);
+    const { data, error } = await supabase.rpc("claim_first_admin", { p_name: name });
+    setBusy(false);
+    if (error || !data) return alert(error?.message || "An admin already exists. Ask them to add you.");
+    onClaimed();
+  }
+  return (
+    <div className="login-wrap"><div className="login-card">
+      <div className="logo big">EK</div>
+      {first ? (
+        <>
+          <h2>Set up the portal</h2>
+          <p className="muted">You're the first to sign in ({email}). Make yourself the admin to get started.</p>
+          <label className="field"><span>Your name</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Sheikh Sajad" /></label>
+          <button className="btn primary block" disabled={busy} onClick={claim}>{busy ? "Setting up…" : "Make me admin"}</button>
+        </>
+      ) : (
+        <>
+          <h2>No access yet</h2>
+          <p className="muted">You're signed in as <b>{email}</b>, but this account isn't added as school staff.
+            Ask the admin to add you under Settings → Staff.</p>
+        </>
+      )}
+      <button className="btn block" style={{ marginTop: 10 }} onClick={() => supabase.auth.signOut()}>Sign out</button>
+    </div></div>
+  );
+}
+
 export default function App() {
   const [session, setSession] = useState(undefined);
   const [staff, setStaff] = useState(undefined);
@@ -63,16 +97,8 @@ export default function App() {
   if (session === undefined || (session && staff === undefined)) return <Spinner label="Loading…" />;
   if (!session) return <Login />;
   if (!staff) {
-    return (
-      <div className="login-wrap"><div className="login-card">
-        <h2>No access yet</h2>
-        <p className="muted">You're signed in as <b>{session.user.email}</b>, but this account isn't added as school staff.
-          Ask the admin to add you under Settings → Staff.</p>
-        <button className="btn" onClick={() => supabase.auth.signOut()}>Sign out</button>
-      </div></div>
-    );
+    return <NoAccess email={session.user.email} onClaimed={() => setSession({ ...session })} />;
   }
-
   const isAdmin = staff.role === "admin";
   const p = route.path;
   let page;

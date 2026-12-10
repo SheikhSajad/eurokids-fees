@@ -1,4 +1,5 @@
 \pset footer off
+set search_path = fees, public;
 create or replace function pg_temp.check(ok boolean, label text) returns void language plpgsql as $$
 begin if not ok then raise exception 'FAIL: %', label; else raise notice 'PASS: %', label; end if; end $$;
 
@@ -76,7 +77,7 @@ select pg_temp.check((select amount from dues where description = 'Books, Unifor
 -- RLS: a logged-in non-staff user sees nothing; staff sees students
 insert into auth.users values ('00000000-0000-0000-0000-000000000001','desk@ekk'), ('00000000-0000-0000-0000-000000000002','random@x');
 insert into staff values ('00000000-0000-0000-0000-000000000001','Front Desk','staff');
-grant select, insert, update on all tables in schema public to authenticated;
+grant select, insert, update on all tables in schema fees to authenticated;
 set role authenticated;
 set request.jwt.claim.sub = '00000000-0000-0000-0000-000000000002';
 select pg_temp.check((select count(*) from students) = 0, 'RLS hides data from non-staff');

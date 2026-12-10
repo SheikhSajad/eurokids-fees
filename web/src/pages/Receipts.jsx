@@ -24,7 +24,7 @@ export default function Receipts() {
   async function resend(p) {
     setBusy(p.id);
     try {
-      const r = await callFn("send-receipt", { payment_id: p.id, whatsapp: true });
+      const r = await callFn("fees-send-receipt", { payment_id: p.id, whatsapp: true });
       r.whatsapp === "sent" ? toast("Receipt sent on WhatsApp") : toast(r.whatsapp_error || "Not sent", "err");
       reload();
     } catch (e) { toast(e.message, "err"); }

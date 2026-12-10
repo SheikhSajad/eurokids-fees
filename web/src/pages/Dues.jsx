@@ -32,7 +32,7 @@ export default function Dues() {
     if (!confirm(`Send a WhatsApp fee reminder to ${sel.size} parent(s)?`)) return;
     setSending(true);
     try {
-      const r = await callFn("send-reminders", { student_ids: [...sel] });
+      const r = await callFn("fees-send-reminders", { student_ids: [...sel] });
       toast(`Sent ${r.sent}${r.failed ? `, ${r.failed} failed` : ""}`, r.failed ? "err" : "ok");
       setSel(new Set()); reload();
     } catch (e) { toast(e.message, "err"); }
