@@ -304,3 +304,35 @@ fieldset { border: 0; padding: 0; margin: 0; }
   .login-card .logo.big { display: grid; margin: 0 auto 18px; }
   .login-card { text-align: center; } .login-card .field { text-align: left; }
 }
+
+/* ───────────── fee card (year at a glance) ───────────── */
+.feecard { display: grid; gap: 14px; }
+.feecard-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.feecard-head b { color: var(--ink); font-size: 15px; }
+.fc-months { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.fc-month { border: 1px solid var(--line); border-radius: 10px; padding: 7px 8px 8px; background: #fff; min-height: 66px; }
+.fc-m { font-size: 12.5px; font-weight: 650; color: var(--ink); }
+.fc-m span { color: var(--muted); font-weight: 500; }
+.fc-amt { font-size: 13.5px; font-weight: 650; margin-top: 2px; }
+.fc-sub { font-size: 11.5px; color: var(--muted); line-height: 1.25; }
+.fc-sub.dim { margin-top: 6px; }
+.fc-month.paid { background: var(--green-wash); border-color: #bfe3d3; } .fc-month.paid .fc-sub { color: var(--green); font-weight: 600; }
+.fc-month.overdue { background: var(--red-wash); border-color: #f2c7bd; } .fc-month.overdue .fc-sub { color: var(--red); font-weight: 600; }
+.fc-month.due, .fc-month.part { background: var(--amber-wash); border-color: #f1d9ad; } .fc-month.part .fc-sub, .fc-month.due .fc-sub { color: var(--amber); font-weight: 600; }
+.fc-month.clears, .fc-month.part-now { background: var(--blue-wash); border-color: #bccdf2; outline: 2px dashed var(--blue); outline-offset: -3px; }
+.fc-month.clears .fc-sub, .fc-month.part-now .fc-sub { color: var(--blue); font-weight: 650; }
+.fc-month.before, .fc-month.future, .fc-month.none { background: var(--paper); border-style: dashed; }
+.fc-month.waived { background: var(--paper); } .fc-month.waived .fc-amt { text-decoration: line-through; color: var(--muted); }
+.fc-once { border-top: 1px solid var(--line); padding-top: 10px; }
+.fc-once-head { font-size: 12.5px; font-weight: 650; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.fc-row { display: flex; gap: 12px; padding: 8px 0; align-items: center; border-bottom: 1px dashed var(--line); }
+.fc-row:last-child { border-bottom: 0; }
+.fc-totals, .fc-preview { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+.fc-totals > div, .fc-preview > div { display: grid; gap: 1px; padding: 8px 10px; border-radius: 9px; background: var(--paper); }
+.fc-totals span, .fc-preview span { font-size: 12px; color: var(--muted); }
+.fc-totals b, .fc-preview b { font-size: 16px; }
+.fc-preview > div { background: var(--sun-wash); }
+.red-t { color: var(--red); }
+.sub-h { font-size: 14px; margin: 18px 0 4px; color: var(--ink); }
+@media (max-width: 900px) { .fc-months { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .fc-months { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

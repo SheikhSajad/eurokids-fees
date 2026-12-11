@@ -53,8 +53,12 @@ export const fmtDate = (d: string) =>
   new Date(d + "T00:00:00").toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 
 // ── function ──
-// Meta webhook: marks messages delivered / read / failed in the portal's message log.
-// Deploy with --no-verify-jwt. Secrets: WA_VERIFY_TOKEN, WA_APP_SECRET (recommended).
+
+// ── function ──
+// Meta webhook:
+//  • marks messages delivered / read / failed in the portal's message log
+//  • Fee Agent: the owner's WhatsApp replies APPROVE / LIST / SKIP
+// Deploy with --no-verify-jwt. Secrets: WA_VERIFY_TOKEN, WA_APP_SECRET (recommended), WA_TOKEN, WA_PHONE_NUMBER_ID.
 
 const RANK: Record<string, number> = { queued: 0, sent: 1, delivered: 2, read: 3, failed: 4 };
 
@@ -66,6 +70,45 @@ async function validSignature(raw: string, header: string | null) {
   const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(raw)));
   const hex = [...sig].map((b) => b.toString(16).padStart(2, "0")).join("");
   return hex === header.slice(7);
+}
+
+// ── Fee Agent: owner commands ──
+async function replyText(to: string, text: string) {
+  const token = Deno.env.get("WA_TOKEN"), phoneId = Deno.env.get("WA_PHONE_NUMBER_ID");
+  if (!token || !phoneId) return;
+  await fetch(`https://graph.facebook.com/v21.0/${phoneId}/messages`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ messaging_product: "whatsapp", to, type: "text", text: { body: text.slice(0, 4000) } }),
+  }).catch(() => {});
+}
+
+async function handleOwnerCommand(db: Db, from: string, cmd: string) {
+  if (cmd === "LIST") {
+    const { data } = await db.rpc("agent_queue_list");
+    return replyText(from, data?.text ?? "No pending reminders.");
+  }
+  if (cmd === "SKIP") {
+    const { data } = await db.rpc("agent_skip");
+    return replyText(from, `Skipped ${data?.skipped ?? 0} reminders. Nothing was sent.`);
+  }
+  if (cmd === "APPROVE") {
+    const { data: batch, error } = await db.rpc("agent_approve");
+    if (error) return replyText(from, `Could not approve: ${error.message}`);
+    if (!batch?.count) return replyText(from, "Nothing pending to send. Reply LIST to check.");
+    await replyText(from, `Sending ${batch.count} reminders…`);
+    let results: unknown[] = [];
+    try {
+      const res = await fetch(`${Deno.env.get("SUPABASE_URL")}/functions/v1/fees-send-reminders`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-cron-token": batch.token },
+        body: JSON.stringify({ student_ids: batch.student_ids }),
+      });
+      results = (await res.json())?.results ?? [];
+    } catch (_) { /* recorded as failed below */ }
+    const { data: tally } = await db.rpc("agent_mark_results", { p_results: results });
+    return replyText(from, `Done ✅ Sent ${tally?.sent ?? 0}, failed ${tally?.failed ?? 0}.`);
+  }
 }
 
 Deno.serve(async (req) => {
@@ -83,6 +126,7 @@ Deno.serve(async (req) => {
 
   const db = admin();
   const body = JSON.parse(raw || "{}");
+  const commands: { from: string; cmd: string }[] = [];
   for (const entry of body.entry ?? []) {
     for (const change of entry.changes ?? []) {
       for (const st of change.value?.statuses ?? []) {
@@ -95,7 +139,25 @@ Deno.serve(async (req) => {
           updated_at: new Date().toISOString(),
         }).eq("id", msg.id);
       }
+      for (const m of change.value?.messages ?? []) {
+        if (m.type !== "text") continue;
+        const cmd = String(m.text?.body ?? "").trim().toUpperCase();
+        if (["APPROVE", "LIST", "SKIP"].includes(cmd)) commands.push({ from: m.from, cmd });
+      }
     }
+  }
+
+  if (commands.length) {
+    // Only the owner's number (fees.settings.owner_whatsapp) may give commands.
+    const { data: st } = await db.from("settings").select("owner_whatsapp").eq("id", 1).maybeSingle();
+    const owner = String(st?.owner_whatsapp ?? "").replace(/\D/g, "");
+    const work = (async () => {
+      for (const c of commands) if (owner && c.from === owner) await handleOwnerCommand(db, c.from, c.cmd);
+    })();
+    // Answer Meta straight away; keep working in the background.
+    // deno-lint-ignore no-explicit-any
+    const rt = (globalThis as any).EdgeRuntime;
+    if (rt?.waitUntil) rt.waitUntil(work); else await work;
   }
   return new Response("ok");
 });

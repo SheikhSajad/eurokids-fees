@@ -4,6 +4,7 @@ import { inr, fmtDate, fmtDateTime, METHODS, KINDS, statusOf, waLink, monthStart
 import { Spinner, Badge, Empty, Modal, Field, Stat, useLoad, useApp, navigate } from "../components/ui.jsx";
 import { StudentForm } from "./Students.jsx";
 import { ChevronLeft } from "lucide-react";
+import FeeCard from "../components/FeeCard.jsx";
 
 function DueEdit({ due, onClose, onSaved }) {
   const { toast } = useApp();
@@ -71,20 +72,22 @@ export default function Student({ id }) {
   const [modal, setModal] = useState(null);
   const [sending, setSending] = useState(false);
   const [data, loading, error, reload] = useLoad(async () => {
-    const [student, bal, dues, payments, msgs, classes] = await Promise.all([
+    const [student, bal, dues, payments, msgs, classes, headRows] = await Promise.all([
       q(supabase.from("students").select("*").eq("id", id).single()),
       q(supabase.from("student_balances").select("*").eq("student_id", id).single()),
       q(supabase.from("dues_status").select("*").eq("student_id", id).order("period", { ascending: false }).order("due_date")),
       q(supabase.from("payments").select("*").eq("student_id", id).order("created_at", { ascending: false })),
       q(supabase.from("wa_messages").select("*").eq("student_id", id).order("created_at", { ascending: false }).limit(50)),
       q(supabase.from("classes").select("*").eq("active", true).order("sort")),
+      q(supabase.from("fee_heads").select("id, frequency, sort")),
     ]);
-    return { student, bal, dues, payments, msgs, classes };
+    const heads = Object.fromEntries(headRows.map((h) => [h.id, h]));
+    return { student, bal, dues, payments, msgs, classes, heads };
   }, [id]);
 
   if (loading && !data) return <Spinner />;
   if (error) return <div className="alert red">{error}</div>;
-  const { student: s, bal, dues, payments, msgs, classes } = data;
+  const { student: s, bal, dues, payments, msgs, classes, heads } = data;
   const t = s.status === "left" ? { label: "Left school", tone: "grey" } : statusOf(bal);
   const thisMonth = monthStart(0);
 
@@ -131,6 +134,8 @@ export default function Student({ id }) {
         <Stat label="Advance / credit" value={inr(bal.credit)} hint="Adjusted against next bills automatically" />
         <Stat label="Last payment" value={bal.last_paid_on ? fmtDate(bal.last_paid_on) : "—"} hint={`${payments.filter((p) => !p.cancelled).length} receipts`} />
       </section>
+
+      <section className="card"><FeeCard dues={dues} heads={heads} student={s} credit={bal.credit} /></section>
 
       <div className="tabs">
         {[["dues", "Fee ledger"], ["payments", "Receipts"], ["msgs", "WhatsApp"]].map(([k, l]) => (

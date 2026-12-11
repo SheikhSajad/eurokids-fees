@@ -3,6 +3,7 @@ import { supabase, q, callFn, openReceipt } from "../lib/supabase.js";
 import { inr, fmtDate, today, monthStart, monthLabel, METHODS } from "../lib/util.js";
 import { Spinner, Badge, Field, useApp, navigate } from "../components/ui.jsx";
 import { Check, Search } from "lucide-react";
+import FeeCard from "../components/FeeCard.jsx";
 
 function StudentPicker({ onPick }) {
   const [term, setTerm] = useState("");
@@ -75,15 +76,18 @@ export default function Collect({ studentId }) {
   useEffect(() => {
     if (!sid) { setInfo(null); return; }
     (async () => {
-      const [bal, dues, student] = await Promise.all([
+      const [bal, allDues, student, headRows] = await Promise.all([
         q(supabase.from("student_balances").select("*").eq("student_id", sid).single()),
-        q(supabase.from("dues_status").select("*").eq("student_id", sid).gt("balance", 0).order("period").order("due_date")),
-        q(supabase.from("students").select("class_id, transport, concession_pct").eq("id", sid).single()),
+        q(supabase.from("dues_status").select("*").eq("student_id", sid).order("period").order("due_date")),
+        q(supabase.from("students").select("class_id, transport, concession_pct, fee_start_month, admission_date").eq("id", sid).single()),
+        q(supabase.from("fee_heads").select("id, frequency, sort")),
       ]);
+      const dues = allDues.filter((d) => Number(d.balance) > 0);
+      const heads = Object.fromEntries(headRows.map((h) => [h.id, h]));
       const fees = await q(supabase.from("class_fees").select("amount, fee_heads(frequency, applies_to, discountable, active)").eq("class_id", student.class_id));
       const monthly = fees.filter((f) => f.fee_heads.active && f.fee_heads.frequency === "monthly" && (f.fee_heads.applies_to === "all" || student.transport))
         .reduce((t, f) => t + Number(f.amount) - (f.fee_heads.discountable ? Math.round(Number(f.amount) * Number(student.concession_pct) / 100) : 0), 0);
-      setInfo({ bal, dues, monthly });
+      setInfo({ bal, dues, allDues, heads, student, monthly });
       setAmount(String(Math.max(0, Number(bal.outstanding) - Number(bal.credit)) || ""));
       setAdvance(0);
     })().catch((e) => toast(e.message, "err"));
@@ -137,6 +141,8 @@ export default function Collect({ studentId }) {
               <div><h2>{info.bal.name}</h2><p className="muted small">{info.bal.class_name}, {info.bal.parent_name}, {info.bal.whatsapp}</p></div>
               <button className="link" onClick={() => { setSid(null); navigate("/collect"); }}>Change</button>
             </div>
+            <FeeCard dues={info.allDues} heads={info.heads} student={info.student} credit={info.bal.credit} preview={Number(amount) || 0} />
+            <h3 className="sub-h">Pending fees</h3>
             {info.dues.length === 0 ? <div className="alert green">No pending fees. Any amount collected now is kept as advance.</div> : (
               <ul className="list compact">
                 {info.dues.map((d) => (
