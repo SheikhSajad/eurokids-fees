@@ -98,6 +98,7 @@ export default function FeeCard({ dues, heads, student, credit = 0, preview, yea
                 <div className="fc-amt">{inr(x.st.net)}</div>
                 <div className="fc-sub">
                   {x.st.key === "paid" ? "Paid" :
+                    x.st.key === "clears" ? "Clears now" :
                     x.st.incoming ? `+${inr(x.st.incoming)} now` :
                     x.st.paid ? `${inr(x.st.paid)} paid` : x.st.label}
                 </div>
