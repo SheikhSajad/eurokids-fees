@@ -53,7 +53,7 @@ function FeeStructure({ classes, heads, fees, onSaved, readOnly }) {
       const v = grid[key(c.id, h.id)];
       if (v !== undefined && v !== "") rows.push({ class_id: c.id, fee_head_id: h.id, amount: Number(v) });
     }
-    try { await q(supabase.from("class_fees").upsert(rows)); toast("Fee structure saved — applies from the next bill"); onSaved(); }
+    try { await q(supabase.from("class_fees").upsert(rows)); toast("Fee structure saved — applied to every month of this academic year"); onSaved(); }
     catch (e) { toast(e.message, "err"); }
   }
   async function addClass() {
@@ -74,7 +74,7 @@ function FeeStructure({ classes, heads, fees, onSaved, readOnly }) {
   return (
     <section className="card">
       <h2>Fee structure (₹)</h2>
-      <p className="muted small">Monthly heads are billed automatically on the 1st. One-time heads are billed once, at admission.</p>
+      <p className="muted small">Monthly heads are billed automatically on the 1st. One-time heads are billed once, at admission. <b>Changing an amount applies it to every month of this academic year, past months included</b> (fees you edited by hand or waived are left as they are).</p>
       <div className="scroll-x">
         <table className="table grid">
           <thead><tr><th>Fee head</th>{classes.map((c) => <th key={c.id} className="r">{c.name}</th>)}</tr></thead>
@@ -165,11 +165,22 @@ function Billing({ onDone }) {
     catch (e) { toast(e.message, "err"); }
     setBusy(false);
   }
+  async function openAll() {
+    if (!confirm("Bill ALL active students from their admission month at today's fee structure?\n\nEvery student will show those months as pending until you record what was paid. Do this only if you will enter the old payments.")) return;
+    setBusy(true);
+    try { const n = await q(supabase.rpc("open_past_months", {})); toast(`${n} earlier fee entries added`); onDone(); }
+    catch (e) { toast(e.message, "err"); }
+    setBusy(false);
+  }
   return (
     <section className="card">
       <h2>Monthly billing</h2>
       <p className="muted small">Runs automatically at 6 AM on the 1st of every month. Use this only after changing the fee structure or if you set the portal up mid-month.</p>
       <button className="btn" disabled={busy} onClick={run}>{busy ? "Billing…" : `Bill ${monthLabel(monthStart(0))} now`}</button>
+      <hr className="sep" />
+      <h2>Earlier months</h2>
+      <p className="muted small">Bill every active student from their admission month (from April at the earliest) at today's fee structure, so payments made before the portal can be recorded month by month. Those months show as pending until you record them — record old payments before reminders go out. Safe to repeat. One student at a time: open their page.</p>
+      <button className="btn" disabled={busy} onClick={openAll}>{busy ? "Working…" : "Open earlier months for all students"}</button>
     </section>
   );
 }

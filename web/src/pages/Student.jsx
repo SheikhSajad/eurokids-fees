@@ -67,7 +67,7 @@ function AddCharge({ studentId, onClose, onSaved }) {
 }
 
 export default function Student({ id }) {
-  const { toast } = useApp();
+  const { toast, isAdmin } = useApp();
   const [tab, setTab] = useState("dues");
   const [modal, setModal] = useState(null);
   const [sending, setSending] = useState(false);
@@ -99,6 +99,14 @@ export default function Student({ id }) {
       reload();
     } catch (e) { toast(e.message, "err"); }
     setSending(false);
+  }
+
+  async function openPast() {
+    if (!confirm(`Bill ${s.name} from the admission month (${fmtDate(s.admission_date)}) at today's fee structure?\n\nThose months will show as pending until you record what was paid. Safe to repeat.`)) return;
+    try {
+      const n = await q(supabase.rpc("open_past_months", { p_student: id }));
+      toast(n ? `${n} earlier fee entries added` : "Nothing new to add"); reload();
+    } catch (e) { toast(e.message, "err"); }
   }
 
   // group dues by month
@@ -135,7 +143,7 @@ export default function Student({ id }) {
         <Stat label="Last payment" value={bal.last_paid_on ? fmtDate(bal.last_paid_on) : "—"} hint={`${payments.filter((p) => !p.cancelled).length} receipts`} />
       </section>
 
-      <section className="card"><FeeCard dues={dues} heads={heads} student={s} credit={bal.credit} /></section>
+      <section className="card"><FeeCard dues={dues} heads={heads} student={s} credit={bal.credit} onOpenPast={isAdmin ? openPast : undefined} /></section>
 
       <div className="tabs">
         {[["dues", "Fee ledger"], ["payments", "Receipts"], ["msgs", "WhatsApp"]].map(([k, l]) => (

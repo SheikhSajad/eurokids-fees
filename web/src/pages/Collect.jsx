@@ -58,7 +58,8 @@ function Done({ result, onAgain }) {
 }
 
 export default function Collect({ studentId }) {
-  const { toast } = useApp();
+  const { toast, isAdmin } = useApp();
+  const [rev, setRev] = useState(0);
   const [sid, setSid] = useState(studentId || null);
   const [info, setInfo] = useState(null);
   const [amount, setAmount] = useState("");
@@ -91,9 +92,17 @@ export default function Collect({ studentId }) {
       setAmount(String(Math.max(0, Number(bal.outstanding) - Number(bal.credit)) || ""));
       setAdvance(0);
     })().catch((e) => toast(e.message, "err"));
-  }, [sid, toast]);
+  }, [sid, toast, rev]);
 
   const curMonth = monthStart(0);
+
+  async function openPast() {
+    if (!confirm(`Bill ${info.bal.name} from the admission month at today's fee structure, so old payments can be recorded? Safe to repeat.`)) return;
+    try {
+      const n = await q(supabase.rpc("open_past_months", { p_student: sid }));
+      toast(n ? `${n} earlier fee entries added` : "Nothing new to add"); setRev((r) => r + 1);
+    } catch (e) { toast(e.message, "err"); }
+  }
 
   function pickAdvance(n) {
     setAdvance(n);
@@ -141,7 +150,7 @@ export default function Collect({ studentId }) {
               <div><h2>{info.bal.name}</h2><p className="muted small">{info.bal.class_name}, {info.bal.parent_name}, {info.bal.whatsapp}</p></div>
               <button className="link" onClick={() => { setSid(null); navigate("/collect"); }}>Change</button>
             </div>
-            <FeeCard dues={info.allDues} heads={info.heads} student={info.student} credit={info.bal.credit} preview={Number(amount) || 0} />
+            <FeeCard dues={info.allDues} heads={info.heads} student={info.student} credit={info.bal.credit} preview={Number(amount) || 0} onOpenPast={isAdmin ? openPast : undefined} />
             <h3 className="sub-h">Pending fees</h3>
             {info.dues.length === 0 ? <div className="alert green">No pending fees. Any amount collected now is kept as advance.</div> : (
               <ul className="list compact">

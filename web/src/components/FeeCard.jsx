@@ -54,7 +54,7 @@ function statusOf(items, now, alloc) {
 
 const TONE = { paid: "green", clears: "blue", "part-now": "blue", part: "amber", overdue: "red", due: "amber", waived: "grey" };
 
-export default function FeeCard({ dues, heads, student, credit = 0, preview, year }) {
+export default function FeeCard({ dues, heads, student, credit = 0, preview, year, onOpenPast }) {
   const now = today();
   const ys = year || yearStart(now);
   const startMonth = (student.fee_start_month || student.admission_date || ys).slice(0, 7) + "-01";
@@ -107,6 +107,14 @@ export default function FeeCard({ dues, heads, student, credit = 0, preview, yea
           </div>
         ))}
       </div>
+
+      {onOpenPast && months.some((x) => x.st.key === "before") && (
+        <div className="fc-openpast">
+          <span>{months.filter((x) => x.st.key === "before").length} earlier month(s) are not in the portal yet.</span>
+          <button type="button" className="link" onClick={onOpenPast}>Open earlier months</button>
+          <small className="muted block">Bills them at today's fee structure, so paid months can be recorded against them.</small>
+        </div>
+      )}
 
       <div className="fc-once">
         <div className="fc-once-head">One-time fees & charges</div>
