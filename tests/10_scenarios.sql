@@ -52,9 +52,10 @@ select pg_temp.check((select credit from student_balances where admission_no='EK
 update payments set cancelled = true where student_id = (select id from students where admission_no='EK-101');
 delete from payment_allocations where payment_id in (select id from payments where cancelled);
 select pg_temp.check((select count(*) from reminder_candidates(date_trunc('month', today_ist())::date)) = 1, 'day 1: due notice to A only (B is paid up)');
-select pg_temp.check((select count(*) from reminder_candidates(date_trunc('month', today_ist())::date + 9)) = 1, 'due day reminder');
+-- due-day and overdue reminders are queued by the fee agent for approval, not sent automatically
+select pg_temp.check((select count(*) from reminder_candidates(date_trunc('month', today_ist())::date + 9)) = 0, 'due day: no automatic reminder (fee agent handles it)');
 select pg_temp.check((select count(*) from reminder_candidates(date_trunc('month', today_ist())::date + 11)) = 0, 'no message on off days');
-select pg_temp.check((select kind from reminder_candidates(date_trunc('month', today_ist())::date + 14)) = 'overdue', 'overdue every 5 days after due day');
+select pg_temp.check((select count(*) from reminder_candidates(date_trunc('month', today_ist())::date + 14)) = 0, 'overdue: no automatic reminder (fee agent handles it)');
 insert into wa_messages (student_id, kind, to_number, status, created_at)
 select id, 'overdue', whatsapp, 'sent', now() from students where admission_no='EK-101';
 select pg_temp.check((select count(*) from reminder_candidates(today_ist())) = 0 or extract(day from today_ist()) not in (15,20,25), 'no duplicate same day');
