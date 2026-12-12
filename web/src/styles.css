@@ -339,3 +339,26 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .fc-openpast { border: 1px dashed var(--line-strong); border-radius: 10px; padding: 9px 12px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; background: var(--paper); }
 .fc-openpast .link { font-weight: 600; }
 hr.sep { border: 0; border-top: 1px solid var(--line); margin: 18px 0 14px; }
+
+/* ───────────── dashboard period filter ───────────── */
+.period-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.month-pick { width: auto; height: 34px; border-radius: var(--r-pill); font-size: 13.5px; padding: 0 30px 0 13px; }
+.month-pick.on { background-color: var(--ink); color: #fff; border-color: var(--ink); }
+.hero-main.is-loading { opacity: .55; transition: opacity .15s; }
+.month-card { margin-bottom: 18px; }
+.month-rows { display: grid; gap: 4px; max-height: 340px; overflow-y: auto; }
+.month-row { display: grid; grid-template-columns: 92px 1fr 170px; gap: 14px; align-items: center; padding: 6px 0; }
+.month-row .ml { font-size: 14px; font-weight: 500; color: var(--ink-2); }
+.month-row .amt { text-align: right; font-size: 14px; }
+.mbars { display: grid; gap: 3px; }
+.mb { height: 7px; border-radius: var(--r-pill); min-width: 2px; }
+.mb.billed { background: var(--line-strong); }
+.mb.got { background: var(--sun); }
+.legend .billed-key { background: var(--line-strong); }
+@media (max-width: 900px) {
+  .period-bar { flex-direction: column; align-items: stretch; }
+  .period-bar .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .period-bar .chip { flex: none; }
+  .month-row { grid-template-columns: 72px 1fr; }
+  .month-row .amt { grid-column: 1 / -1; text-align: left; margin-top: -2px; }
+}

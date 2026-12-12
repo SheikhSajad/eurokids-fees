@@ -88,3 +88,9 @@ do $$ begin perform cancel_payment((select id from payments order by created_at 
   raise exception 'FAIL: staff cancelled'; exception when others then
   if sqlerrm like 'FAIL%' then raise; end if; raise notice 'PASS: staff cannot cancel receipts (%)', sqlerrm; end $$;
 reset role;
+
+-- period summary
+select pg_temp.check((collection_summary(date_trunc('month', today_ist())::date, today_ist())->>'collected')::numeric
+                     = (select coalesce(sum(amount),0) from payments where not cancelled and paid_on >= date_trunc('month', today_ist())), 'month summary matches payments');
+select pg_temp.check(jsonb_array_length(collection_summary(null, null)->'months') >= 1, 'all-time summary has month rows');
+select jsonb_pretty(collection_summary(null, null));
